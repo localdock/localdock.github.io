@@ -2,12 +2,24 @@
   var key = "localdock-theme";
   var pref = "system";
   try {
-    var stored = localStorage.getItem(key);
-    if (stored === "light" || stored === "dark" || stored === "system") {
+    var stored = sessionStorage.getItem(key);
+    if (stored === "light" || stored === "dark") {
       pref = stored;
     }
   } catch (e) {
     // Storage unavailable; fall back to system appearance.
+  }
+  try {
+    var oldPreference = localStorage.getItem(key);
+    if (oldPreference !== null) {
+      localStorage.removeItem(key);
+      if (pref === "system" && (oldPreference === "light" || oldPreference === "dark")) {
+        pref = oldPreference;
+        sessionStorage.setItem(key, pref);
+      }
+    }
+  } catch (e) {
+    // Keep the theme usable if browser storage is blocked.
   }
   var mql = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)");
   var resolved = pref === "system" ? (mql && mql.matches ? "dark" : "light") : pref;
